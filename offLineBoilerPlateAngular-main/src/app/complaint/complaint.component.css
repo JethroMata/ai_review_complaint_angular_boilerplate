@@ -1,0 +1,27 @@
+.complaint-box {
+  position: fixed !important;
+  bottom: 40px;
+  right: 30px;
+  width: 320px;
+  height: 420px;
+  z-index: 99999;
+  
+  /* Matches the soft purple/white gradient in your image */
+  background: #f1efff; 
+  border-radius: 15px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.complaint-box textarea {
+  background-color: white;
+}
+
+.complaint-box .btn-primary {
+  box-shadow: 0 4px 12px rgba(93, 135, 255, 0.3);
+}
+
+.complaint-box .btn-primary:hover {
+  background-color: #4f73d9;
+}

@@ -1,0 +1,23 @@
+<div *ngIf="showBox" class="card shadow-lg complaint-box border-0">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h6 class="fw-bold m-0 text-secondary" style="font-size: 0.9rem;">AI Complaint / Suggestion</h6>
+    <button class="btn-close small" style="font-size: 0.7rem;" (click)="closeBox()"></button>
+  </div>
+
+  <div class="flex-grow-1 mb-3">
+    <textarea
+      class="form-control h-100 border-light-subtle shadow-sm"
+      [(ngModel)]="messageText"
+      placeholder="Type your message here..."
+      style="resize: none; border-radius: 8px; font-size: 0.9rem;">
+    </textarea>
+  </div>
+
+  <button
+    class="btn btn-primary w-100 py-2 fw-semibold"
+    style="background-color: #5d87ff; border: none; border-radius: 8px;"
+    (click)="submit()"
+    [disabled]="loading || !messageText">
+    {{ loading ? 'Processing...' : 'Submit' }}
+  </button>
+</div>

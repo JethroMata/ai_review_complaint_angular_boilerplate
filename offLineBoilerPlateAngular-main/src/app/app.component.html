@@ -1,0 +1,42 @@
+﻿<div class="app-container" [ngClass]="{ 'bg-light': account }">
+
+  <!-- main nav -->
+  <nav class="navbar navbar-expand navbar-dark bg-dark px-3" *ngIf="account">
+    <div class="navbar-nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item nav-link">Home</a>
+      <a routerLink="/profile" routerLinkActive="active" class="nav-item nav-link">Profile</a>
+      <a *ngIf="account.role === Role.Admin" routerLink="/admin" routerLinkActive="active" class="nav-item nav-link">Admin</a>
+      <a routerLink="/messages"
+   routerLinkActive="active"
+   class="nav-item nav-link">
+   Messages
+</a>
+      <button (click)="logout()" class="btn btn-link nav-item nav-link">Logout</button>
+    </div>
+  </nav>
+
+  <!-- subnav router outlet -->
+  <router-outlet name="subnav"></router-outlet>
+
+  <!-- global alert -->
+  <alert></alert>
+
+  <!-- main router outlet -->
+  <router-outlet></router-outlet>
+
+  <!-- Button to toggle AI Complaint Box -->
+  <button
+  *ngIf="account"
+  class="btn btn-primary position-fixed bottom-0 end-0 m-3"
+  (click)="showComplaintBox = !showComplaintBox">
+  AI REVIEW
+</button>
+
+
+  
+  <!-- AI Complaint Box -->
+  <app-submit *ngIf="account && showComplaintBox"></app-submit>
+
+ <app-suggestion></app-suggestion>
+
+</div>

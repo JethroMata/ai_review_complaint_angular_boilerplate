@@ -1,0 +1,187 @@
+<!-- src/app/messages/messages.component.html -->
+<div class="p-4">
+  <div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3 class="fw-bold text-dark m-0">AI COMPLAINT/SUGGESTION BOX</h3>
+
+      <div class="filter-buttons d-flex align-items-center">
+        <button class="btn btn-primary btn-sm me-2 rounded-circle d-flex align-items-center justify-content-center" 
+                style="width: 32px; height: 32px;" (click)="filterBy('all')">
+          <i class="bi bi-arrow-left-short"></i> ←
+        </button>
+
+        <button class="btn btn-warning btn-sm me-2 rounded-pill px-3 fw-semibold text-white"
+          (click)="filterBy('Suggestion')">Suggestion</button>
+
+        <button class="btn btn-info btn-sm me-2 rounded-pill px-3 fw-semibold text-white"
+          (click)="filterBy('Feedback')">Feedback</button>
+
+        <button class="btn btn-danger btn-sm me-2 rounded-pill px-3 fw-semibold text-white"
+          (click)="filterBy('Complaint')">Complaint</button>
+
+        <button class="btn btn-secondary btn-sm rounded-pill px-3 fw-semibold text-white"
+          (click)="filterBy('Other')">Other</button>
+      </div>
+    </div>
+
+    <div class="table-responsive shadow-sm border rounded">
+      <table class="table table-hover align-middle mb-0">
+        <thead style="background-color: #212529; color: white;">
+          <tr>
+            <th class="ps-3 py-3">ID</th>
+            <th class="py-3">Message Text</th>
+            <th class="py-3">AI Category</th>
+            <th class="py-3 pe-3">Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let msg of messages" (click)="openMessageModal(msg)" style="cursor:pointer">
+            <td class="ps-3">{{msg.id}}</td>
+            <td>{{msg.messageText | slice:0:50}}{{msg.messageText.length > 50 ? '...' : ''}}</td>
+            <td>
+              <span class="badge rounded-pill px-3 py-2"
+                [ngClass]="{
+                  'bg-warning': msg.aiCategory === 'Suggestion',
+                  'bg-info': msg.aiCategory === 'Feedback',
+                  'bg-danger': msg.aiCategory === 'Complaint',
+                  'bg-secondary': msg.aiCategory === 'Other'
+                }">
+                {{ msg.aiCategory }}
+              </span>
+            </td>
+            <td class="pe-3">{{msg.created | date:'M/d/yy, h:mm a'}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Message Modal -->
+<div class="modal fade" id="messageModal" tabindex="-1" [class.show]="showModal" [style.display]="showModal ? 'block' : 'none'">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header" [ngClass]="{
+        'bg-danger text-white': selectedMessage?.aiCategory === 'Complaint',
+        'bg-warning text-dark': selectedMessage?.aiCategory === 'Suggestion',
+        'bg-info text-white': selectedMessage?.aiCategory === 'Feedback',
+        'bg-secondary text-white': selectedMessage?.aiCategory === 'Other'
+      }">
+        <h5 class="modal-title">
+          <i class="bi" [ngClass]="{
+            'bi-exclamation-triangle-fill': selectedMessage?.aiCategory === 'Complaint',
+            'bi-lightbulb-fill': selectedMessage?.aiCategory === 'Suggestion',
+            'bi-chat-fill': selectedMessage?.aiCategory === 'Feedback',
+            'bi-three-dots': selectedMessage?.aiCategory === 'Other'
+          }"></i>
+          {{ selectedMessage?.aiCategory }} Details
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-12 mb-3">
+            <label class="fw-bold">Message:</label>
+            <div class="p-3 bg-light rounded">
+              {{ selectedMessage?.messageText }}
+            </div>
+          </div>
+          
+          <!-- AI Response Section - For all categories -->
+          <div class="col-md-12">
+            <label class="fw-bold" [ngClass]="{
+              'text-danger': selectedMessage?.aiCategory === 'Complaint',
+              'text-warning': selectedMessage?.aiCategory === 'Suggestion',
+              'text-info': selectedMessage?.aiCategory === 'Feedback',
+              'text-secondary': selectedMessage?.aiCategory === 'Other'
+            }">
+              🤖 AI Response:
+            </label>
+            <div class="p-3 bg-light rounded">
+              <div *ngIf="loadingAI" class="text-center p-3">
+                <div class="spinner-border" [ngClass]="{
+                  'text-danger': selectedMessage?.aiCategory === 'Complaint',
+                  'text-warning': selectedMessage?.aiCategory === 'Suggestion',
+                  'text-info': selectedMessage?.aiCategory === 'Feedback',
+                  'text-secondary': selectedMessage?.aiCategory === 'Other'
+                }" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Generating AI response...</p>
+              </div>
+              <div *ngIf="!loadingAI && aiResponse" class="ai-response">
+                <div [ngSwitch]="selectedMessage?.aiCategory">
+                  <!-- Complaint Response Template -->
+                  <div *ngSwitchCase="'Complaint'">
+                    <p class="mb-2 fw-bold text-danger">Dear Valued Customer,</p>
+                    <p class="mb-3">{{ aiResponse }}</p>
+                  </div>
+                  
+                  <!-- Suggestion Response Template -->
+                  <div *ngSwitchCase="'Suggestion'">
+                    <p class="mb-2 fw-bold text-warning">Thank you for your suggestion!</p>
+                    <p class="mb-3">{{ aiResponse }}</p>
+                  </div>
+                  
+                  <!-- Feedback Response Template -->
+                  <div *ngSwitchCase="'Feedback'">
+                    <p class="mb-2 fw-bold text-info">Thank you for your feedback!</p>
+                    <p class="mb-3">{{ aiResponse }}</p>
+                  </div>
+                  
+                  <!-- Other Response Template -->
+                  <div *ngSwitchCase="'Other'">
+                    <p class="mb-3">{{ aiResponse }}</p>
+                  </div>
+                  
+                  <!-- Default Template -->
+                  <div *ngSwitchDefault>
+                    <p class="mb-3">{{ aiResponse }}</p>
+                  </div>
+                </div>
+                
+                <hr>
+                <div class="d-flex justify-content-between align-items-center text-muted small">
+                  <span>🕒 {{ currentDate | date:'medium' }}</span>
+                  <span>🤖 Generated by Gemini AI</span>
+                </div>
+              </div>
+              <div *ngIf="!loadingAI && !aiResponse && !selectedMessage?.aiReply" class="text-center p-3">
+                <button class="btn" [ngClass]="{
+                  'btn-danger': selectedMessage?.aiCategory === 'Complaint',
+                  'btn-warning': selectedMessage?.aiCategory === 'Suggestion',
+                  'btn-info': selectedMessage?.aiCategory === 'Feedback',
+                  'btn-secondary': selectedMessage?.aiCategory === 'Other'
+                }" (click)="generateCategoryResponse(selectedMessage)">
+                  <i class="bi bi-magic"></i> Generate AI Response
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- For suggestions that already have AI reply stored -->
+          <div class="col-md-12 mt-3" *ngIf="selectedMessage?.aiCategory === 'Suggestion' && selectedMessage?.aiReply && !aiResponse">
+            <label class="fw-bold text-warning">🤖 AI Suggestion Response (Stored):</label>
+            <div class="p-3 bg-light rounded">
+              <div class="ai-reply-content">
+                {{ selectedMessage?.aiReply }}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 mt-3">
+            <p class="mb-1"><strong>ID:</strong> {{ selectedMessage?.id }}</p>
+            <p class="mb-1"><strong>User ID:</strong> {{ selectedMessage?.userId }}</p>
+            <p class="mb-1"><strong>Created:</strong> {{ selectedMessage?.created | date:'fullDate' }}</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Backdrop -->
+<div class="modal-backdrop fade show" *ngIf="showModal" (click)="closeModal()"></div>

@@ -1,0 +1,21 @@
+
+
+  <div class="suggestion-box" *ngIf="isOpen">
+
+    <div class="box-header">
+      <span>Suggestion AI</span>
+      <button class="close-btn" (click)="closeBox()">×</button>
+    </div>
+
+    <div class="box-body" *ngIf="selectedSuggestion">
+
+      <div class="detail-message">
+        {{ selectedSuggestion.messageText }}
+      </div>
+
+      <div class="ai-reply" *ngIf="selectedSuggestion.aiReply">
+        🤖 {{ displayedReply }}
+      </div>
+
+    </div>
+  </div>
